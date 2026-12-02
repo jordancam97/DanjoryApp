@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "danjory-app",
+    "name": "Danjori Studio",
     "slug": "danjory-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,9 +29,14 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash.png",
+          "image": "./assets/images/logo.png",
+          "imageWidth": 280,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/images/logo.png",
+            "backgroundColor": "#ffffff"
+          }
         }
       ],
       "expo-status-bar"
