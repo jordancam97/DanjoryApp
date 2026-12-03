@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { AnimatedSplash } from '@/components/animated-splash';
+import { useFormsStore } from '@/lib/forms/store';
 import { NAV_THEME } from '@/lib/theme';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { PortalHost } from '@rn-primitives/portal';
@@ -23,6 +24,15 @@ const MIN_SPLASH_MS = 2200;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const waitForFormsStore = () =>
+  new Promise<void>((resolve) => {
+    if (useFormsStore.persist.hasHydrated()) return resolve();
+    const unsubscribe = useFormsStore.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
+    });
+  });
+
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
   const [appReady, setAppReady] = React.useState(false);
@@ -33,7 +43,9 @@ export default function RootLayout() {
       try {
         await Promise.all([
           wait(MIN_SPLASH_MS),
-          // Add app startup work here, e.g. restoring the Supabase session or loading fonts.
+          // Saved forms and records (local storage).
+          waitForFormsStore(),
+          // Add more startup work here, e.g. restoring the Supabase session or loading fonts.
         ]);
       } catch (error) {
         console.warn(error);
@@ -47,7 +59,15 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={showSplash || colorScheme !== 'dark' ? 'dark' : 'light'} />
-      <Stack />
+      <Stack screenOptions={{ headerBackTitle: 'Atrás' }}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="tabs" options={{ headerShown: false }} />
+        <Stack.Screen name="form-editor" options={{ title: 'Editar formulario' }} />
+        <Stack.Screen name="fill-form" options={{ title: 'Llenar formulario' }} />
+        <Stack.Screen name="document-preview" options={{ title: 'Documento' }} />
+        <Stack.Screen name="client-details" options={{ title: 'Cliente' }} />
+        <Stack.Screen name="professional-details" options={{ title: 'Profesional' }} />
+      </Stack>
       <PortalHost />
       {showSplash && <AnimatedSplash isReady={appReady} onFinish={() => setShowSplash(false)} />}
     </ThemeProvider>
