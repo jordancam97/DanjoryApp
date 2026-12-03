@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { AnimatedSplash } from '@/components/animated-splash';
+import { UpdateChecker } from '@/components/update-checker';
 import { useFormsStore } from '@/lib/forms/store';
 import { NAV_THEME } from '@/lib/theme';
 import { ThemeProvider } from 'expo-router/react-navigation';
@@ -69,6 +70,8 @@ export default function RootLayout() {
         <Stack.Screen name="professional-details" options={{ title: 'Profesional' }} />
       </Stack>
       <PortalHost />
+      {/* Asks to install new versions published with `eas update`, once the splash is gone. */}
+      {!showSplash && <UpdateChecker />}
       {showSplash && <AnimatedSplash isReady={appReady} onFinish={() => setShowSplash(false)} />}
     </ThemeProvider>
   );
